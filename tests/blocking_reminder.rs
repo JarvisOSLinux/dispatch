@@ -241,7 +241,7 @@ fn unreadable_manifest_falls_back_to_the_pre_change_behavior() {
         "dispatch",
         json!({"tasks": [{"server": "not_in_any_manifest", "tool": "quick"}]}),
     );
-    assert_eq!(res["pids"], json!([1]));
+    assert_eq!(res["structuredContent"]["pids"], json!([1]));
     assert!(!res["content"][0]["text"]
         .as_str()
         .unwrap()

@@ -654,7 +654,7 @@ async fn handle_dispatch(
                 "type": "text",
                 "text": window
             }],
-            "pids": pids
+            "structuredContent": {"pids": pids}
         }),
     )
 }
@@ -903,7 +903,7 @@ async fn handle_timer(
                 "type": "text",
                 "text": window
             }],
-            "pid": pid
+            "structuredContent": {"pid": pid}
         }),
     )
 }
