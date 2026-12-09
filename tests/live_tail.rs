@@ -27,7 +27,7 @@ fn remind_carries_live_stderr_tail_and_exit_is_unchanged() {
         "dispatch",
         json!({"tasks": [{"server": "fake", "tool": "slow_progress", "remind_after": 1}]}),
     );
-    assert_eq!(res["pids"], json!([1]));
+    assert_eq!(res["structuredContent"]["pids"], json!([1]));
 
     let remind = s
         .wait_signal(Duration::from_secs(10), |d| {

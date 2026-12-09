@@ -136,9 +136,7 @@ impl Orchestrator {
         if let Some(s) = strategy {
             self.strategy = Some(s);
         }
-        if session_id.is_some() {
-            self.current_session_id = session_id.clone();
-        }
+        self.current_session_id = session_id.clone();
         info!(count = tasks.len(), "dispatching MCP tasks");
         let mut pids = Vec::with_capacity(tasks.len());
 
