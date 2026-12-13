@@ -516,7 +516,36 @@ impl DmcpClient {
     /// overridable via `DMCP_BIN` so a test can point the session-close spawn at
     /// a stub rather than a real dmcp binary.
     fn dmcp_bin() -> String {
-        std::env::var("DMCP_BIN").unwrap_or_else(|_| "dmcp".to_string())
+        std::env::var("DMCP_BIN")
+            .map(|p| Self::validate_dmcp_bin(&p).unwrap_or_else(|_| "dmcp".to_string()))
+            .unwrap_or_else(|_| "dmcp".to_string())
+    }
+
+    /// Validate that the dmcp binary path is safe to execute.
+    /// Allows absolute paths or "dmcp" (resolved via PATH).
+    fn validate_dmcp_bin(path: &str) -> std::result::Result<String, DispatchError> {
+        if path == "dmcp" {
+            return Ok("dmcp".to_string());
+        }
+        let p = std::path::Path::new(path);
+        if !p.is_absolute() {
+            return Err(DispatchError::DmcpError("DMCP_BIN must be absolute path or 'dmcp'".to_string()));
+        }
+        if !p.exists() {
+            return Err(DispatchError::DmcpError(format!("DMCP_BIN not found: {}", path)));
+        }
+        if !p.is_file() {
+            return Err(DispatchError::DmcpError(format!("DMCP_BIN is not a file: {}", path)));
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let meta = std::fs::metadata(p).map_err(|e| DispatchError::DmcpError(e.to_string()))?;
+            if meta.permissions().mode() & 0o111 == 0 {
+                return Err(DispatchError::DmcpError(format!("DMCP_BIN not executable: {}", path)));
+            }
+        }
+        Ok(path.to_string())
     }
 
     /// Argv (after the program name) for `dmcp session close <session_id>`.
