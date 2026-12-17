@@ -1,7 +1,7 @@
-use chrono::{DateTime, Local};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashSet, VecDeque};
 use std::fmt;
+use time::OffsetDateTime;
 
 /// The type of signal emitted by the system.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -29,7 +29,7 @@ impl fmt::Display for SignalKind {
 /// A single signal entry in the log.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SignalEntry {
-    pub timestamp: DateTime<Local>,
+    pub timestamp: OffsetDateTime,
     pub pid: u64,
     pub kind: SignalKind,
     pub message: String,
@@ -46,7 +46,7 @@ impl fmt::Display for SignalEntry {
         write!(
             f,
             "[{}] PID {} {:<8} {}",
-            self.timestamp.format("%H:%M:%S"),
+            self.timestamp.unix_timestamp(),
             self.pid,
             self.kind,
             self.message
@@ -57,7 +57,7 @@ impl fmt::Display for SignalEntry {
 impl SignalEntry {
     pub fn new(pid: u64, kind: SignalKind, message: impl Into<String>) -> Self {
         Self {
-            timestamp: Local::now(),
+            timestamp: OffsetDateTime::now_utc(),
             pid,
             kind,
             message: message.into(),
@@ -73,7 +73,7 @@ impl SignalEntry {
         payload: serde_json::Value,
     ) -> Self {
         Self {
-            timestamp: Local::now(),
+            timestamp: OffsetDateTime::now_utc(),
             pid,
             kind,
             message: message.into(),

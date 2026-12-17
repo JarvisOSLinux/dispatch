@@ -529,20 +529,31 @@ impl DmcpClient {
         }
         let p = std::path::Path::new(path);
         if !p.is_absolute() {
-            return Err(DispatchError::DmcpError("DMCP_BIN must be absolute path or 'dmcp'".to_string()));
+            return Err(DispatchError::DmcpError(
+                "DMCP_BIN must be absolute path or 'dmcp'".to_string(),
+            ));
         }
         if !p.exists() {
-            return Err(DispatchError::DmcpError(format!("DMCP_BIN not found: {}", path)));
+            return Err(DispatchError::DmcpError(format!(
+                "DMCP_BIN not found: {}",
+                path
+            )));
         }
         if !p.is_file() {
-            return Err(DispatchError::DmcpError(format!("DMCP_BIN is not a file: {}", path)));
+            return Err(DispatchError::DmcpError(format!(
+                "DMCP_BIN is not a file: {}",
+                path
+            )));
         }
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             let meta = std::fs::metadata(p).map_err(|e| DispatchError::DmcpError(e.to_string()))?;
             if meta.permissions().mode() & 0o111 == 0 {
-                return Err(DispatchError::DmcpError(format!("DMCP_BIN not executable: {}", path)));
+                return Err(DispatchError::DmcpError(format!(
+                    "DMCP_BIN not executable: {}",
+                    path
+                )));
             }
         }
         Ok(path.to_string())

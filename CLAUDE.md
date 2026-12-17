@@ -31,7 +31,7 @@ LLM → dispatch (orchestrator) → dmcp (server manager) → MCP servers
 - tokio::process::Command for MCP child processes
 - serde / serde_json for JSON-RPC
 - tracing / tracing-subscriber for structured logging
-- chrono for time management
+- time for time management
 - thiserror for error types
 - getrandom for provenance-nonce generation
 - libc (Unix) / windows-sys (Windows) for process-group / Job Object teardown — killing a task kills the entire dmcp → MCP-server subtree
